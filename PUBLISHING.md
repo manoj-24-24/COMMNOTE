@@ -68,7 +68,7 @@ git push
 5. Description: paste the feature list, click **Publish release**.
 
 The landing page's **Download for Windows** button already points at
-`https://github.com/manoj-24-24/COMMNOTE/releases/latest`, so it starts working as soon as
+`https://github.com/manoj-24-24/COMMNOTE/releases/latest/download/CommandNotes-1.0.0-Setup-x64.exe`, so it starts working as soon as
 the release is public.
 
 macOS DMG and Linux AppImage/DEB must be built on macOS and Linux respectively
