@@ -1,0 +1,101 @@
+{
+  "name": "commandnotes",
+  "productName": "CommandNotes",
+  "version": "1.0.0",
+  "description": "Practise. Learn. Save. A desktop terminal practice notebook.",
+  "main": "electron/main.js",
+  "author": "CommandNotes",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "demo": "node scripts/demo.mjs",
+    "demo:seed": "node scripts/seed-demo.mjs",
+    "build": "vite build",
+    "start": "electron .",
+    "smoke": "electron scripts/smoke.js",
+    "rebuild": "electron-rebuild -f -w node-pty",
+    "dist": "npm run build && electron-builder",
+    "dist:win": "npm run build && electron-builder --win",
+    "dist:mac": "npm run build && electron-builder --mac",
+    "dist:linux": "npm run build && electron-builder --linux"
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "^0.10.0",
+    "@xterm/xterm": "^5.5.0",
+    "node-pty": "^1.0.0",
+    "pdfjs-dist": "^4.10.38",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@electron/rebuild": "^3.6.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3",
+    "vite": "^5.4.8"
+  },
+  "build": {
+    "appId": "com.commandnotes.app",
+    "productName": "CommandNotes",
+    "asar": true,
+    "asarUnpack": [
+      "node_modules/node-pty/**"
+    ],
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "CommandNotes-${version}-Setup-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "CommandNotes"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "category": "public.app-category.developer-tools",
+      "artifactName": "CommandNotes-${version}-${arch}.${ext}",
+      "icon": "build/icon.png",
+      "hardenedRuntime": true
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Development",
+      "maintainer": "CommandNotes <support@commandnotes.app>",
+      "synopsis": "Practise, learn and save terminal commands",
+      "executableName": "commandnotes",
+      "icon": "build/icon.png",
+      "artifactName": "CommandNotes-${version}-${arch}.${ext}"
+    }
+  }
+}
