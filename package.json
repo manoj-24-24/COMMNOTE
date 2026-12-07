@@ -1,7 +1,7 @@
 {
   "name": "commandnotes",
   "productName": "CommandNotes",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Practise. Learn. Save. A desktop terminal practice notebook.",
   "main": "electron/main.js",
   "author": "CommandNotes",

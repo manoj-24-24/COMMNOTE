@@ -55,7 +55,7 @@ git push
    npm run dist:win
    ```
 
-   The installer is written to `release/CommandNotes-1.0.0-Setup-x64.exe`.
+   The installer is written to `release/CommandNotes-1.0.1-Setup-x64.exe`.
    (The code-signing step needs administrator rights; if the build stops on
    `Cannot create symbolic link`, run
    `npx electron-builder --win --config.win.signAndEditExecutable=false` instead.
@@ -63,12 +63,12 @@ git push
    may show "More info → Run anyway" the first time.)
 
 2. On GitHub open **Releases → Draft a new release**.
-3. Tag: `v1.0.0`, title `CommandNotes 1.0.0`, target branch `main`.
-4. Drag `release/CommandNotes-1.0.0-Setup-x64.exe` into the assets box.
+3. Tag: `v1.0.1`, title `CommandNotes 1.0.1`, target branch `main`.
+4. Drag `release/CommandNotes-1.0.1-Setup-x64.exe` into the assets box.
 5. Description: paste the feature list, click **Publish release**.
 
 The landing page's **Download for Windows** button already points at
-`https://github.com/manoj-24-24/COMMNOTE/releases/latest/download/CommandNotes-1.0.0-Setup-x64.exe`, so it starts working as soon as
+`https://github.com/manoj-24-24/COMMNOTE/releases/latest/download/CommandNotes-1.0.1-Setup-x64.exe`, so it starts working as soon as
 the release is public.
 
 macOS DMG and Linux AppImage/DEB must be built on macOS and Linux respectively
