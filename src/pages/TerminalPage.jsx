@@ -184,6 +184,40 @@ function TerminalView({ tab, settings, visible, registerApi }) {
     const observer = new ResizeObserver(onResize);
     observer.observe(host);
 
+    const copySelection = () => {
+      const selection = term.getSelection();
+      if (!selection) return false;
+      api.clipboard.write(selection);
+      term.clearSelection();
+      return true;
+    };
+
+    const pasteClipboard = () => {
+      api.clipboard
+        .read()
+        .then((text) => {
+          if (text) api.pty.write(tab.id, text);
+        })
+        .catch(() => {});
+    };
+
+    // Mouse copy/paste through the browser's own clipboard events, so the
+    // native shortcuts and any OS-level copy still reach the terminal.
+    const onCopyEvent = (event) => {
+      const selection = term.getSelection();
+      if (!selection) return;
+      event.clipboardData?.setData('text/plain', selection);
+      event.preventDefault();
+    };
+    const onPasteEvent = (event) => {
+      const text = event.clipboardData?.getData('text/plain');
+      if (!text) return;
+      event.preventDefault();
+      api.pty.write(tab.id, text);
+    };
+    host.addEventListener('copy', onCopyEvent);
+    host.addEventListener('paste', onPasteEvent);
+
     term.attachCustomKeyEventHandler((event) => {
       if (event.type !== 'keydown') return true;
       if (IS_MAC && event.metaKey && !event.ctrlKey && !event.altKey) {
@@ -201,6 +235,29 @@ function TerminalView({ tab, settings, visible, registerApi }) {
           return false;
         }
         return true;
+      }
+      // Ctrl+C copies when something is selected and only falls back to
+      // interrupting the shell when nothing is selected; Ctrl+V always pastes.
+      if (event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey) {
+        if (event.code === 'KeyC' && term.hasSelection()) {
+          copySelection();
+          return false;
+        }
+        if (event.code === 'KeyV') {
+          pasteClipboard();
+          return false;
+        }
+      }
+      // Ctrl+Insert / Shift+Insert are the Windows console aliases.
+      if (event.code === 'Insert' && !event.altKey) {
+        if (event.ctrlKey && term.hasSelection()) {
+          copySelection();
+          return false;
+        }
+        if (event.shiftKey) {
+          pasteClipboard();
+          return false;
+        }
       }
       if (event.ctrlKey && event.shiftKey && event.code === 'KeyC') {
         const selection = term.getSelection();
@@ -231,6 +288,8 @@ function TerminalView({ tab, settings, visible, registerApi }) {
       offData();
       disposable.dispose();
       observer.disconnect();
+      host.removeEventListener('copy', onCopyEvent);
+      host.removeEventListener('paste', onPasteEvent);
       term.dispose();
       registerApi(tab.id, null);
     };
@@ -773,7 +832,7 @@ export default function TerminalPage({ active, pendingSessionId, clearPendingSes
             </div>
 
             <div className="terminal-foot">
-              <span>{IS_MAC ? '⌘C copy · ⌘V paste' : 'Ctrl+Shift+C copy · Ctrl+Shift+V paste'}</span>
+              <span>{IS_MAC ? '⌘C copy · ⌘V paste' : 'Select to copy · Ctrl+C copy · Ctrl+V paste'}</span>
               <span>
                 {activeTab?.shell ? shellKindLabel(activeTab.shell.kind) : 'Shell'} · real process · {platformLabel(info?.platform)}
               </span>
